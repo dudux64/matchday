@@ -1,0 +1,279 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Matchday design tokens.
+ * Base style: "data-terminal" (tasteskill, seed 893343386), adapted to the brief:
+ * graphite instead of pure black, Geist, emerald as the single selection/data hue,
+ * a discreet blue for secondary information. Colour lives on data, not on chrome.
+ */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
+  --font-display: var(--font-barlow-condensed), var(--font-barlow), ui-sans-serif, sans-serif;
+  --font-heading: var(--font-sans);
+
+  /* Matchday roles */
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-active: var(--active);
+  --color-rule: var(--rule);
+  --color-control: var(--control);
+  --color-ink: var(--ink);
+  --color-subtle: var(--subtle);
+  --color-faint: var(--faint);
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-win: var(--win);
+  --color-draw: var(--draw);
+  --color-loss: var(--loss);
+  --color-loss-soft: var(--loss-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+
+  /* shadcn roles mapped onto Matchday roles */
+  --color-sidebar-ring: var(--ring);
+  --color-sidebar-border: var(--border);
+  --color-sidebar-accent-foreground: var(--ink);
+  --color-sidebar-accent: var(--active);
+  --color-sidebar-primary-foreground: var(--ground);
+  --color-sidebar-primary: var(--ink);
+  --color-sidebar-foreground: var(--ink);
+  --color-sidebar: var(--ground);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-2xl: 14px;
+  --radius-3xl: 18px;
+  --radius-4xl: 22px;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Light (alternative theme) */
+:root {
+  --ground: #f5f6f7;
+  --surface: #ffffff;
+  --raised: #f1f2f4;
+  --active: #e9ebee;
+  --rule: #eceef1;
+  --control: #cdd1d7;
+  --ink: #111214;
+  --subtle: #555a62;
+  --faint: #676c74;
+  --brand: #0b8a5e;
+  --brand-soft: #e3f4ec;
+  --info: #2f6db8;
+  --info-soft: #e6eef8;
+  --win: #0b8a5e;
+  --draw: #8a8f97;
+  --loss: #c4242a;
+  --loss-soft: #fdecea;
+  --warn: #93590a;
+  --warn-soft: #fbf1df;
+
+  --background: var(--ground);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary: #15171a;
+  --primary-foreground: #ffffff;
+  --secondary: var(--raised);
+  --secondary-foreground: var(--ink);
+  --muted: var(--raised);
+  --muted-foreground: var(--subtle);
+  --accent: var(--active);
+  --accent-foreground: var(--ink);
+  --destructive: var(--loss);
+  --border: #e3e5e9;
+  --input: var(--control);
+  --ring: var(--brand);
+  --chart-1: var(--brand);
+  --chart-2: var(--info);
+  --chart-3: #9aa0a8;
+  --chart-4: #c4c8ce;
+  --chart-5: var(--loss);
+  --grid: #e8eaed;
+  --radius: 8px;
+  color-scheme: light;
+}
+
+/* Dark graphite (main theme) */
+.dark {
+  --ground: #0e1110;
+  --surface: #141817;
+  --raised: #1b201e;
+  --active: #232927;
+  --rule: #1f2422;
+  --control: #39403d;
+  --ink: #eef1ef;
+  --subtle: #a6aeaa;
+  --faint: #8e9692;
+  --brand: #3cc48f;
+  --brand-soft: #16271f;
+  --info: #6e9fe0;
+  --info-soft: #172131;
+  --win: #3cc48f;
+  --draw: #8d9098;
+  --loss: #e5566f;
+  --loss-soft: #2c1a20;
+  --warn: #d9a441;
+  --warn-soft: #2a2416;
+
+  --primary: #ececee;
+  --primary-foreground: #0e1110;
+  --border: #232927;
+  --grid: #232927;
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-ground text-ink;
+    font-size: 14.5px;
+    line-height: 21px;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--brand) 30%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+}
+
+@utility num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* Skeleton: flat tone at the value's real size with a soft, slow pulse (no gradient shimmer). */
+@keyframes md-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+@utility skel {
+  background: var(--raised);
+  border-radius: 4px;
+  animation: md-pulse 1.6s ease-in-out infinite;
+}
+
+/* Theme switch cross-fade (View Transitions API). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 260ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-vt="theme"]::view-transition-old(root) {
+  animation: none;
+}
+html[data-vt="theme"]::view-transition-new(root) {
+  animation: md-reveal 460ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes md-reveal {
+  from { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 0)); }
+  to { clip-path: circle(150vmax at var(--vt-x, 50%) var(--vt-y, 0)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+/* Calendar: a small dot under days that have matches */
+.md-has-matches button {
+  position: relative;
+}
+.md-has-matches button::after {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  width: 3px;
+  height: 3px;
+  margin-left: -1.5px;
+  border-radius: 999px;
+  background: var(--color-brand);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Compact density: tighter rows in lists and tables. */
+html[data-density="compact"] .md-row {
+  padding-top: 0.375rem;
+  padding-bottom: 0.375rem;
+}
+html[data-density="compact"] .md-table td,
+html[data-density="compact"] .md-table th[scope="row"] {
+  padding-top: 0.3rem;
+  padding-bottom: 0.3rem;
+}
+
+/* Scoreboard face: condensed Barlow for the wordmark, kickoff times, scores and headline figures. */
+@utility display {
+  font-family: var(--font-display);
+  letter-spacing: -0.005em;
+}
