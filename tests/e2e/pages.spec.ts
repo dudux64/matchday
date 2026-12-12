@@ -48,3 +48,15 @@ test("configurações: desligar probabilidades esconde as barras nas listas", as
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.locator(".md-row [role=img][aria-label*='Vitória']")).toHaveCount(0);
 });
+
+test("visão geral: bingo do dia recalcula a chance ao desmarcar", async ({ page }) => {
+  await page.goto("/");
+  const panel = page.locator("#bingo-do-dia");
+  await expect(panel).toBeVisible();
+  await expect(panel.locator("[data-bingo-pick]").first()).toBeVisible();
+  const chance = panel.locator("[data-bingo-chance]");
+  await expect(chance).toHaveText(/%/);
+  const before = await chance.textContent();
+  await panel.getByRole("checkbox").first().uncheck();
+  await expect(chance).not.toHaveText(before ?? "");
+});
