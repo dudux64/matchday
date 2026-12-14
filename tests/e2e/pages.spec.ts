@@ -53,10 +53,20 @@ test("visão geral: bingo do dia recalcula a chance ao desmarcar", async ({ page
   await page.goto("/");
   const panel = page.locator("#bingo-do-dia");
   await expect(panel).toBeVisible();
-  await expect(panel.locator("[data-bingo-pick]").first()).toBeVisible();
+  // The demo world changes with the date: some days have no selection strong enough for a card.
+  const picks = panel.locator("[data-bingo-pick]");
+  await expect(picks.first().or(panel.getByText("Sem cartela neste dia"))).toBeVisible();
+  if ((await picks.count()) === 0) return;
   const chance = panel.locator("[data-bingo-chance]");
   await expect(chance).toHaveText(/%/);
   const before = await chance.textContent();
   await panel.getByRole("checkbox").first().uncheck();
   await expect(chance).not.toHaveText(before ?? "");
+});
+
+test("visão geral: resultado do bingo de ontem e acerto dos últimos dias", async ({ page }) => {
+  await page.goto("/");
+  const panel = page.locator("#bingo-de-ontem");
+  await expect(panel).toBeVisible();
+  await expect(panel.getByText(/Últimos 7 dias/)).toBeVisible();
 });

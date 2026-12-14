@@ -61,3 +61,15 @@ export function buildBingo(matches: Match[], proj: Record<string, Projection>, t
 export function combinedChance(picks: { probability: number }[]) {
   return picks.reduce((acc, p) => acc * p.probability, 1);
 }
+
+export type BingoDay = { date: string; picks: BingoPick[] };
+
+/** Totals of the decided picks of several days: how many came true, and what the model expected. */
+export function bingoTally(days: BingoDay[]) {
+  const decided = days.flatMap((d) => d.picks).filter((p) => p.result !== "pendente");
+  const hits = decided.filter((p) => p.result === "acertou").length;
+  const expected = decided.length ? decided.reduce((s, p) => s + p.probability, 0) / decided.length : null;
+  const closed = days.filter((d) => d.picks.length >= 2 && d.picks.every((p) => p.result !== "pendente"));
+  const full = closed.filter((d) => d.picks.every((p) => p.result === "acertou")).length;
+  return { decided: decided.length, hits, rate: decided.length ? hits / decided.length : null, expected, cards: closed.length, fullCards: full };
+}

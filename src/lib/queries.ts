@@ -81,3 +81,10 @@ export function useForm(teamId: string | undefined, before: string | undefined, 
 export function useMatches(ids: string[]) {
   return useQueries({ queries: ids.map((id) => ({ queryKey: ["match", id], queryFn: () => r.getMatch(id) })) });
 }
+
+/** Matches of several days at once, in the order of `dates`. */
+export function useMatchesByDates(dates: string[]) {
+  return useQueries({
+    queries: dates.map((d) => ({ queryKey: ["matches", "date", d], queryFn: () => r.getMatchesByDate(d) })),
+  });
+}

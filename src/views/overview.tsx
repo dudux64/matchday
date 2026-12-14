@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Crest } from "@/components/crest";
 import { EmptyState, ErrorState, Figures, Loading, Page, PageHeader, Panel, Segmented, Skel } from "@/components/md/blocks";
-import { BingoPanel } from "@/components/md/bingo-panel";
+import { BingoPanel, BingoReviewPanel } from "@/components/md/bingo-panel";
 import { OutcomeBar } from "@/components/md/football";
 import { MatchRow, MatchStatus } from "@/components/md/match-row";
 import { Stagger, StaggerItem } from "@/components/md/motion";
@@ -324,6 +324,9 @@ export function OverviewView() {
                 <div className="flex flex-col gap-5">
                   <StaggerItem>
                     {projQ.isPending ? <Loading rows={5} className="p-4" /> : <BingoPanel matches={matches} proj={proj} teams={teams} />}
+                  </StaggerItem>
+                  <StaggerItem>
+                    <BingoReviewPanel date={date} teams={teams} />
                   </StaggerItem>
                   <StaggerItem>
                     <Panel title="Tendências do dia" aside="segundo o modelo" bodyClassName="p-0">

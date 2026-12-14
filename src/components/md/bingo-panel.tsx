@@ -3,10 +3,12 @@
 import { Check, Clock, X } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { EmptyState, Panel } from "@/components/md/blocks";
-import { buildBingo, combinedChance, type BingoPick } from "@/lib/bingo";
+import { EmptyState, Loading, Panel } from "@/components/md/blocks";
+import { bingoTally, buildBingo, combinedChance, type BingoDay, type BingoPick } from "@/lib/bingo";
+import { addDays } from "@/lib/data";
+import { useMatchesByDates, useProjections } from "@/lib/queries";
 import type { Match, Projection, Team } from "@/lib/contracts";
-import { fmtPct, fmtTime } from "@/lib/format";
+import { capitalize, fmtPct, fmtShortDate, fmtTime } from "@/lib/format";
 import { cn } from "cn";
 
 const RESULT = {
@@ -90,6 +92,98 @@ export function BingoPanel({ matches, proj, teams }: { matches: Match[]; proj: R
                 ? `${hits} de ${done.length} já ${done.length === 1 ? "decidida" : "decididas"} deram certo.`
                 : "Multiplica as chances de cada jogo, que são independentes. Cada escolha a mais derruba a chance do conjunto."}
             </p>
+          </div>
+        </>
+      )}
+    </Panel>
+  );
+}
+
+const REVIEW_DAYS = 7;
+
+function ReviewRow({ pick, teams, retroactive }: { pick: BingoPick; teams: Map<string, Team>; retroactive: boolean }) {
+  const h = teams.get(pick.match.homeTeamId);
+  const a = teams.get(pick.match.awayTeamId);
+  const r = RESULT[pick.result];
+  const s = pick.match.score;
+  return (
+    <li>
+      <Link href={`/partida/${pick.match.id}`} className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-raised/60" data-bingo-review-pick>
+        <r.icon className={cn("size-4 shrink-0", r.className)} aria-label={r.text} />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[13.5px] font-medium text-ink">
+            {pick.label} <span className="num font-normal text-faint">· {fmtPct(pick.probability)}{retroactive ? " · retroativa" : ""}</span>
+          </p>
+          <p className="num truncate text-xs text-faint">
+            {h?.shortName} {s ? `${s.home} × ${s.away}` : "×"} {a?.shortName}
+          </p>
+        </div>
+        <span className={cn("shrink-0 text-xs font-medium", r.className)}>{r.text}</span>
+      </Link>
+    </li>
+  );
+}
+
+/** Yesterday's bingo against the final scores, plus the hit rate of the last seven days. */
+export function BingoReviewPanel({ date, teams }: { date: string; teams: Map<string, Team> }) {
+  const dates = useMemo(() => Array.from({ length: REVIEW_DAYS }, (_, i) => addDays(date, -(i + 1))), [date]);
+  const dayQs = useMatchesByDates(dates);
+  const pending = dayQs.some((q) => q.isPending);
+  const byDay = dayQs.map((q) => q.data ?? []);
+  const ids = byDay.flat().map((m) => m.id);
+  const projQ = useProjections(ids);
+  const proj = useMemo(() => projQ.data ?? {}, [projQ.data]);
+
+  const days: BingoDay[] = pending ? [] : dates.map((d, i) => ({ date: d, picks: buildBingo(byDay[i], proj, teams) }));
+  const yesterday = days[0];
+  const dayTally = yesterday ? bingoTally([yesterday]) : null;
+  const week = bingoTally(days);
+  const anyRetro = days.some((d) => d.picks.some((p) => proj[p.match.id]?.retroactive));
+
+  return (
+    <Panel title="Como foi o bingo de ontem" aside={capitalize(fmtShortDate(dates[0]))} bodyClassName="p-0" id="bingo-de-ontem">
+      {pending || projQ.isPending ? (
+        <Loading rows={4} className="p-4" />
+      ) : (
+        <>
+          {!yesterday || yesterday.picks.length < 2 ? (
+            <EmptyState className="px-4" title="Sem bingo nesse dia" hint="Não havia escolhas suficientes do modelo para montar a cartela." />
+          ) : (
+            <>
+              <ul className="divide-y divide-rule">
+                {yesterday.picks.map((p) => (
+                  <ReviewRow key={p.match.id} pick={p} teams={teams} retroactive={!!proj[p.match.id]?.retroactive} />
+                ))}
+              </ul>
+              {dayTally && (
+                <p className="border-t border-rule px-4 py-3 text-[13px] text-ink" data-bingo-day-result>
+                  {dayTally.decided === 0
+                    ? "Nenhum jogo da cartela terminou ainda."
+                    : `${dayTally.hits} de ${dayTally.decided} escolhas certas${dayTally.cards ? (dayTally.fullCards ? " · cartela completa" : " · cartela não fechou") : ""}.`}
+                </p>
+              )}
+            </>
+          )}
+          <div className="border-t border-rule bg-raised/40 px-4 py-3">
+            <p className="text-xs text-faint">Últimos {REVIEW_DAYS} dias</p>
+            {week.decided === 0 ? (
+              <p className="mt-1 text-[13px] text-ink">Ainda sem escolhas decididas nesse período.</p>
+            ) : (
+              <>
+                <div className="mt-1 flex items-baseline justify-between gap-3">
+                  <p className="text-[13px] text-ink">
+                    {week.hits} de {week.decided} escolhas certas
+                  </p>
+                  <p className="display num text-[24px] text-ink" data-bingo-week-rate>
+                    {fmtPct(week.rate)}
+                  </p>
+                </div>
+                <p className="mt-1 text-[11.5px] leading-4 text-faint">
+                  O modelo esperava em média {fmtPct(week.expected)}. Cartelas completas: {week.fullCards} de {week.cards}.
+                  {anyRetro ? " Inclui projeções retroativas, feitas depois só com jogos anteriores." : ""}
+                </p>
+              </>
+            )}
           </div>
         </>
       )}
