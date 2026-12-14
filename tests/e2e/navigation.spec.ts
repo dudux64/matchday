@@ -49,7 +49,7 @@ test("busca global abre com Ctrl+K e leva ao comparador", async ({ page }) => {
   const input = page.getByPlaceholder("Buscar clube, cidade ou página…");
   await expect(input).toBeVisible();
   await input.fill("Tyne");
-  await page.getByRole("option", { name: /Tyne Athletic/ }).click();
+  await page.locator("[cmdk-item][data-value^=\"team-\"]").filter({ hasText: "Tyne" }).first().click();
   await expect(page).toHaveURL(/\/comparador\?a=/);
 });
 

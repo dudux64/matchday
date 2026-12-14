@@ -23,13 +23,13 @@ function FreqRow({ label, home, away }: { label: string; home: number | null; aw
   return (
     <tr className="border-t border-rule">
       <th scope="row" className="py-2.5 pr-3 text-left text-[13px] font-normal text-subtle">{label}</th>
-      <td className="w-[34%] py-2.5 pr-3">{bar(home, "bg-brand")}</td>
-      <td className="w-[34%] py-2.5">{bar(away, "bg-info")}</td>
+      <td className="w-[34%] py-2.5 pr-3">{bar(home, "bg-home")}</td>
+      <td className="w-[34%] py-2.5">{bar(away, "bg-away")}</td>
     </tr>
   );
 }
 
-function Timing({ title, s, tone }: { title: string; s: TeamStatistics; tone: "brand" | "info" }) {
+function Timing({ title, s, tone }: { title: string; s: TeamStatistics; tone: "home" | "away" }) {
   if (!s.goalsByBand) return null;
   const rows = [
     { label: "Marcados", v: s.goalsByBand.scored },
@@ -133,8 +133,8 @@ export function StatsTab({ match, home, away, comp }: MatchCtx) {
                 <thead>
                   <tr className="text-xs">
                     <th className="pb-2 text-left font-normal text-faint" scope="col">Evento</th>
-                    <th className="pb-2 text-left font-medium text-brand" scope="col">{home?.shortName}</th>
-                    <th className="pb-2 text-left font-medium text-info" scope="col">{away?.shortName}</th>
+                    <th className="pb-2 text-left font-medium text-home" scope="col">{home?.shortName}</th>
+                    <th className="pb-2 text-left font-medium text-away" scope="col">{away?.shortName}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -156,8 +156,8 @@ export function StatsTab({ match, home, away, comp }: MatchCtx) {
               <Loading rows={4} />
             ) : (
               <div className="flex flex-col gap-5">
-                <Timing title={home?.name ?? ""} s={h} tone="brand" />
-                <Timing title={away?.name ?? ""} s={a} tone="info" />
+                <Timing title={home?.shortName ?? ""} s={h} tone="home" />
+                <Timing title={away?.shortName ?? ""} s={a} tone="away" />
               </div>
             )}
           </Panel>

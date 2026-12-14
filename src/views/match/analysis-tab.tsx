@@ -58,15 +58,15 @@ export function AnalysisTab({ match, home, away, goTo }: MatchCtx) {
         </Panel>
         <div className="grid gap-5 md:grid-cols-2">
           {[
-            { team: home, s: a.strengths.home, w: a.weaknesses.home, dot: "bg-brand" },
-            { team: away, s: a.strengths.away, w: a.weaknesses.away, dot: "bg-info" },
+            { team: home, s: a.strengths.home, w: a.weaknesses.home, dot: "bg-home" },
+            { team: away, s: a.strengths.away, w: a.weaknesses.away, dot: "bg-away" },
           ].map(({ team, s, w, dot }) => (
             <Panel
               key={team?.id}
               title={
                 <span className="flex items-center gap-2">
                   <span className={`size-2 rounded-full ${dot}`} aria-hidden />
-                  {team?.name}
+                  {team?.shortName}
                 </span>
               }
             >

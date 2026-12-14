@@ -33,8 +33,8 @@ export function VenueTab({ match, home, away }: MatchCtx) {
         ) : (
           <div className="divide-y divide-rule">
             <div className="flex justify-between pb-2 text-xs font-medium">
-              <span className="text-brand">{home?.shortName} · casa</span>
-              <span className="text-info">{away?.shortName} · fora</span>
+              <span className="text-home">{home?.shortName} · casa</span>
+              <span className="text-away">{away?.shortName} · fora</span>
             </div>
             {ROWS.map((r) => (
               <MirrorRow key={r.label} label={r.label} home={r.get(hHome.data!)} away={r.get(aAway.data!)} format={r.fmt} higherIsBetter={r.better ?? true} />

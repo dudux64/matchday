@@ -18,7 +18,7 @@ function TeamForm({ team, before, n }: { team?: Team; before: string; n: number 
   const teams = useTeamMap();
   const s = stats.data;
   return (
-    <Panel title={team?.name} aside={ms.data && <FormStrip results={formOf(ms.data, team!.id).slice(0, 5)} size="sm" />} bodyClassName="p-0">
+    <Panel title={team?.shortName} aside={ms.data && <FormStrip results={formOf(ms.data, team!.id).slice(0, 5)} size="sm" />} bodyClassName="p-0">
       {stats.isPending || ms.isPending ? (
         <Loading rows={5} className="p-4" />
       ) : s ? (
@@ -49,7 +49,7 @@ function TeamForm({ team, before, n }: { team?: Team; before: string; n: number 
                       {home ? "C" : "F"}
                     </span>
                     {opp && <Crest crest={opp.crest} size={16} />}
-                    <span className="min-w-0 flex-1 truncate text-ink">{opp?.name}</span>
+                    <span className="min-w-0 flex-1 truncate text-ink">{opp?.shortName}</span>
                     <span className="num font-medium text-ink">
                       {home ? m.score?.home : m.score?.away}–{home ? m.score?.away : m.score?.home}
                     </span>

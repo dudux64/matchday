@@ -5,12 +5,11 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Crest } from "@/components/crest";
-import { EmptyState, ErrorState, Figures, Loading, Page, PageHeader, Panel, Segmented, Skel } from "@/components/md/blocks";
+import { EmptyState, ErrorState, Loading, Page, PageHeader, Panel, Segmented, Skel } from "@/components/md/blocks";
 import { BingoPanel, BingoReviewPanel } from "@/components/md/bingo-panel";
 import { OutcomeBar } from "@/components/md/football";
 import { MatchRow, MatchStatus } from "@/components/md/match-row";
 import { Stagger, StaggerItem } from "@/components/md/motion";
-import { AnimatedNumber } from "@/components/md/numbers";
 import type { Match, Projection, Team } from "@/lib/contracts";
 import { capitalize, fmtLongDate, fmtNum, fmtPct, fmtTime } from "@/lib/format";
 import { usePreferences } from "@/lib/preferences";
@@ -62,7 +61,6 @@ function interest(p: Projection | undefined, fav: boolean) {
 
 function FeaturedCard({ match, home, away, p }: { match: Match; home?: Team; away?: Team; p?: Projection }) {
   const comps = useCompetitionMap();
-  const top = p?.topScores[0];
   return (
     <Link
       href={`/partida/${match.id}`}
@@ -76,7 +74,7 @@ function FeaturedCard({ match, home, away, p }: { match: Match; home?: Team; awa
       <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
         <div className="flex min-w-0 flex-col items-start gap-2">
           {home && <Crest crest={home.crest} size={40} />}
-          <span className="display w-full truncate text-[21px] leading-6 font-semibold text-ink">{home?.shortName}</span>
+          <span className="w-full truncate text-[17px] leading-6 font-semibold text-ink">{home?.shortName}</span>
         </div>
         <div className="flex flex-col items-center">
           <span className="display num text-[32px] leading-8 font-bold text-ink">{match.score ? `${match.score.home}–${match.score.away}` : fmtTime(match.kickoff)}</span>
@@ -84,21 +82,23 @@ function FeaturedCard({ match, home, away, p }: { match: Match; home?: Team; awa
         </div>
         <div className="flex min-w-0 flex-col items-end gap-2">
           {away && <Crest crest={away.crest} size={40} />}
-          <span className="display w-full truncate text-right text-[21px] leading-6 font-semibold text-ink">{away?.shortName}</span>
+          <span className="w-full truncate text-right text-[17px] leading-6 font-semibold text-ink">{away?.shortName}</span>
         </div>
       </div>
       {p ? (
         <>
-          <OutcomeBar outcome={p.outcome} size="md" labels={[home?.shortName ?? "Mandante", "Empate", away?.shortName ?? "Visitante"]} />
+          {match.status === "finished" ? (
+            <div>
+              <p className="mb-1 text-xs text-faint">Antes do jogo</p>
+              <OutcomeBar outcome={p.outcome} size="sm" labels={[home?.shortName ?? "Mandante", "Empate", away?.shortName ?? "Visitante"]} />
+            </div>
+          ) : (
+            <OutcomeBar outcome={p.outcome} size="md" labels={[home?.shortName ?? "Mandante", "Empate", away?.shortName ?? "Visitante"]} />
+          )}
           <div className="mt-auto flex items-center justify-between border-t border-rule pt-3 text-xs text-subtle">
             <span className="num">
               Gols esperados <span className="font-medium text-ink">{fmtNum(p.expectedGoals.home, 2)}–{fmtNum(p.expectedGoals.away, 2)}</span>
             </span>
-            {top && (
-              <span className="num">
-                Placar provável <span className="font-medium text-ink">{top.home}–{top.away}</span>
-              </span>
-            )}
           </div>
         </>
       ) : (
@@ -151,7 +151,6 @@ export function OverviewView() {
   const proj = useMemo(() => projQ.data ?? {}, [projQ.data]);
   const now = useNow();
 
-  const isPast = date < today;
   // Demo publishes analyses on the day; the real feed writes them for the whole week at collection.
   const analysedIds = DATA_SOURCE !== "demo" || date <= today ? matches.map((m) => m.id) : [];
   const analyses = useAnalyses(analysedIds.slice(0, 8));
@@ -224,7 +223,7 @@ export function OverviewView() {
           <option value="">Todos os clubes</option>
           {teamsToday.map((t) => (
             <option key={t.id} value={t.id}>
-              {t.name}
+              {t.shortName}
             </option>
           ))}
         </FilterSelect>
@@ -242,20 +241,19 @@ export function OverviewView() {
         <Stagger className="mt-5 flex flex-col gap-5">
           <StaggerItem>
             {matchesQ.isPending ? (
-              <Skel className="h-[86px] w-full rounded-lg" />
+              <Skel className="h-5 w-72" />
             ) : (
-              <Figures
-                items={[
-                  { label: "Jogos no dia", value: <AnimatedNumber value={matches.length} />, sub: filtersOn ? `de ${all.length} no total` : live ? `${live} ao vivo agora` : finished ? `${finished} encerrados` : "nenhum iniciado" },
-                  { label: "Competições", value: <AnimatedNumber value={compsToday} />, sub: `${comps.data?.length ?? "—"} acompanhadas` },
-                  {
-                    label: "Análises prontas",
-                    value: DATA_SOURCE === "demo" ? (date > today ? "—" : <AnimatedNumber value={readyAnalyses.length} />) : <AnimatedNumber value={projected.length} />,
-                    sub: DATA_SOURCE === "demo" ? (date > today ? "saem às 9h do dia do jogo" : isPast ? "do dia selecionado" : "publicadas às 9h") : "geradas na coleta da semana",
-                  },
-                  { label: "Gols esperados por jogo", value: xgAvg === null ? "—" : <AnimatedNumber value={xgAvg} format={(n) => fmtNum(n, 2)} />, sub: projected.length && projected.length < matches.length ? `modelo, ${projected.length} jogos com projeção` : "segundo o modelo" },
-                ]}
-              />
+              <p className="num text-[13.5px] text-subtle">
+                {[
+                  `${matches.length} ${matches.length === 1 ? "jogo" : "jogos"}${filtersOn ? ` de ${all.length}` : ""}`,
+                  live ? `${live} ao vivo` : finished ? `${finished} ${finished === 1 ? "encerrado" : "encerrados"}` : null,
+                  `${compsToday} ${compsToday === 1 ? "competição" : "competições"}`,
+                  DATA_SOURCE === "demo" ? (date > today ? null : `${readyAnalyses.length} análises`) : `${projected.length} análises`,
+                  xgAvg === null ? null : `${fmtNum(xgAvg, 2)} gols esperados por jogo`,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
             )}
           </StaggerItem>
 
@@ -286,7 +284,6 @@ export function OverviewView() {
               <StaggerItem as="section" className="flex flex-col gap-3">
                 <div className="flex items-baseline justify-between">
                   <h2 className="text-[15px] font-semibold text-ink">Em destaque</h2>
-                  <span className="text-xs text-faint">equilíbrio, gols esperados e seus favoritos</span>
                 </div>
                 <div className="grid gap-3 xl:grid-cols-3">
                   {featured.map((m) => (
@@ -329,7 +326,7 @@ export function OverviewView() {
                     <BingoReviewPanel date={date} teams={teams} />
                   </StaggerItem>
                   <StaggerItem>
-                    <Panel title="Tendências do dia" aside="segundo o modelo" bodyClassName="p-0">
+                    <Panel title="Tendências do dia" bodyClassName="p-0">
                       {projQ.isPending ? (
                         <Loading rows={4} className="p-4" />
                       ) : (

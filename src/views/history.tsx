@@ -84,12 +84,12 @@ function Row({ r }: { r: HistoricalResult }) {
         <span className="flex min-w-0 flex-col gap-1 text-[13.5px]">
           <span className="flex items-center gap-2">
             {h && <Crest crest={h.crest} size={16} />}
-            <span className={cn("truncate", r.actual === "home" ? "font-semibold text-ink" : "text-ink")}>{h?.name}</span>
+            <span className={cn("truncate", r.actual === "home" ? "font-semibold text-ink" : "text-ink")}>{h?.shortName}</span>
             <span className="num ml-auto font-semibold text-ink">{r.score.home}</span>
           </span>
           <span className="flex items-center gap-2">
             {a && <Crest crest={a.crest} size={16} />}
-            <span className={cn("truncate", r.actual === "away" ? "font-semibold text-ink" : "text-ink")}>{a?.name}</span>
+            <span className={cn("truncate", r.actual === "away" ? "font-semibold text-ink" : "text-ink")}>{a?.shortName}</span>
             <span className="num ml-auto font-semibold text-ink">{r.score.away}</span>
           </span>
           <span className="num text-[11px] text-faint md:hidden">{fmtShortNumeric(r.kickoff)}</span>

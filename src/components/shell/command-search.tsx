@@ -56,7 +56,7 @@ export function CommandSearch({ open, onOpenChange }: { open: boolean; onOpenCha
               {search.data.teams.map((t) => (
                 <CommandItem key={t.id} value={`team-${t.id}`} onSelect={() => go(`/comparador?a=${t.id}`)}>
                   <Crest crest={t.crest} size={18} />
-                  <span className="flex-1 truncate">{t.name}</span>
+                  <span className="flex-1 truncate">{t.shortName}</span>
                   <span className="text-xs text-faint">{comps.get(t.competitionId)?.shortName}</span>
                 </CommandItem>
               ))}

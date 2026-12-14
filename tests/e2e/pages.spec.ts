@@ -5,8 +5,8 @@ test("comparador: escolher e trocar clubes atualiza a URL", async ({ page }) => 
   const a = page.getByRole("combobox", { name: "Clube A" });
   const b = page.getByRole("combobox", { name: "Clube B" });
   await expect(a).toBeVisible();
-  await a.selectOption({ label: "Tyne Athletic" });
-  await b.selectOption({ label: "Peak Rangers" });
+  await a.selectOption({ label: "Tyne" });
+  await b.selectOption({ label: "Peak" });
   await expect(page).toHaveURL(/a=.+&b=.+|b=.+&a=.+/);
   await page.getByRole("button", { name: "Trocar os clubes de lado" }).click();
   await expect(a).toHaveValue(await b.inputValue().then(() => a.inputValue()));

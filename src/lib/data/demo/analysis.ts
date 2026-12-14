@@ -69,36 +69,24 @@ export function writeAnalysis(i: Input): MatchAnalysis {
   const fav = p.outcome.home > p.outcome.away + 0.1 ? i.home : p.outcome.away > p.outcome.home + 0.1 ? i.away : null;
   const favP = fav === i.home ? p.outcome.home : fav === i.away ? p.outcome.away : null;
   const totalXg = p.expectedGoals.home + p.expectedGoals.away;
-  const tempo = totalXg >= 3 ? "aberto, com tendência a muitos gols" : totalXg <= 2.2 ? "travado, com poucos gols esperados" : "equilibrado em volume de gols";
+  const tempo = totalXg >= 3 ? "aberto, com muitos gols" : totalXg <= 2.2 ? "travado, com poucos gols" : "com gols na média";
 
   // Headline: every template is true for the numbers it is picked for; the match id only chooses between true ones.
   const r = rng(`headline:${i.matchId}`);
   const other = fav === i.home ? i.away : i.home;
   const headlines: string[] =
     fav && favP !== null && favP >= 0.6
-      ? [
-          `${fav.shortName} chega como favorito claro`,
-          `Números apontam para ${fav.shortName}, com ${pct(favP)} de chance`,
-          `${other.shortName} precisa contrariar a projeção contra ${fav.shortName}`,
-        ]
+      ? [`${fav.shortName} é favorito`, `${fav.shortName} com ${pct(favP)} de chance`, `${other.shortName} contra o favorito`]
       : fav
-        ? [
-            `${fav.shortName} aparece à frente, mas sem margem para descuido`,
-            `Leve vantagem para ${fav.shortName} em jogo de margem curta`,
-            `${fav.shortName} tem o favoritismo, ${other.shortName} tem argumentos`,
-          ]
-        : [
-            `Confronto parelho entre ${i.home.shortName} e ${i.away.shortName}`,
-            `Equilíbrio nas probabilidades entre ${i.home.shortName} e ${i.away.shortName}`,
-            `Sem favorito definido: ${i.home.shortName} e ${i.away.shortName} se equivalem nos números`,
-          ];
-  if (totalXg >= 3.1) headlines.push(`Jogo projetado para muitos gols entre ${i.home.shortName} e ${i.away.shortName}`);
-  if (totalXg <= 2.1) headlines.push(`Poucos gols esperados entre ${i.home.shortName} e ${i.away.shortName}`);
+        ? [`Leve vantagem para ${fav.shortName}`, `${fav.shortName} um pouco à frente`]
+        : ["Jogo parelho", "Sem favorito claro"];
+  if (totalXg >= 3.1) headlines.push("Muitos gols esperados");
+  if (totalXg <= 2.1) headlines.push("Poucos gols esperados");
   const headline = pick(r, headlines);
 
   const summary = fav
-    ? `O modelo dá ${pct(favP)} de chance de vitória para ${fav.shortName}, com ${dec(p.expectedGoals.home, 2)} gols esperados para o mandante e ${dec(p.expectedGoals.away, 2)} para o visitante. O cenário projetado é de um jogo ${tempo}.`
-    : `As probabilidades ficam próximas (${pct(p.outcome.home)} mandante, ${pct(p.outcome.draw)} empate, ${pct(p.outcome.away)} visitante). O cenário projetado é de um jogo ${tempo}.`;
+    ? `O modelo dá ${pct(favP)} de chance de vitória para ${fav.shortName}, com ${dec(p.expectedGoals.home, 2)} gols esperados para o mandante e ${dec(p.expectedGoals.away, 2)} para o visitante. Jogo ${tempo}.`
+    : `As probabilidades ficam próximas (${pct(p.outcome.home)} mandante, ${pct(p.outcome.draw)} empate, ${pct(p.outcome.away)} visitante). Jogo ${tempo}.`;
 
   const context = [
     i.round ? `${i.competitionName}, rodada ${i.round}.` : `${i.competitionName}.`,
@@ -123,8 +111,8 @@ export function writeAnalysis(i: Input): MatchAnalysis {
   if (p.confidence !== "alta") swing.push(`Confiança ${p.confidence}: a amostra ainda é curta e um resultado isolado pesa nas médias.`);
 
   const conclusion = fav
-    ? `Os números apontam ${fav.shortName} como mais provável vencedor, mas ${pct(1 - (favP ?? 0))} de chance de outro resultado não é pouco. O placar mais provável é ${p.topScores[0].home}–${p.topScores[0].away} (${pct(p.topScores[0].p)}), e o total de gols deve ficar entre ${p.totalGoals80[0]} e ${p.totalGoals80[1]} em 8 de cada 10 cenários.`
-    : `Sem favorito claro. O placar mais provável é ${p.topScores[0].home}–${p.topScores[0].away} (${pct(p.topScores[0].p)}), e o total de gols deve ficar entre ${p.totalGoals80[0]} e ${p.totalGoals80[1]} em 8 de cada 10 cenários.`;
+    ? `Os números apontam ${fav.shortName} como mais provável vencedor, mas ${pct(1 - (favP ?? 0))} de chance de outro resultado não é pouco. O total de gols deve ficar entre ${p.totalGoals80[0]} e ${p.totalGoals80[1]} em 8 de cada 10 cenários.`
+    : `Sem favorito claro. O total de gols deve ficar entre ${p.totalGoals80[0]} e ${p.totalGoals80[1]} em 8 de cada 10 cenários.`;
 
   return {
     matchId: i.matchId,

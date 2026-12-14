@@ -4,7 +4,7 @@ import { matchLabel } from "@/lib/football";
 import Link from "next/link";
 import { Crest } from "@/components/crest";
 import type { Match, Projection, Team } from "@/lib/contracts";
-import { fmtNum, fmtTime } from "@/lib/format";
+import { fmtTime } from "@/lib/format";
 import { usePreferences } from "@/lib/preferences";
 import { cn } from "cn";
 import { FavoriteButton, LiveDot, OutcomeBar } from "./football";
@@ -19,7 +19,7 @@ function TeamLine({ team, score, winner }: { team?: Team; score: number | null; 
   return (
     <div className="flex min-w-0 items-center gap-2.5">
       {team ? <Crest crest={team.crest} size={18} /> : <span className="size-[18px]" />}
-      <span className={cn("truncate text-[13.5px]", winner ? "font-semibold text-ink" : "text-ink")}>{team?.name ?? "…"}</span>
+      <span className={cn("truncate text-[13.5px]", winner ? "font-semibold text-ink" : "text-ink")}>{team?.shortName ?? team?.name ?? "…"}</span>
       {score !== null && <span className={cn("num ml-auto pl-2 text-[14px] font-semibold", winner ? "text-ink" : "text-subtle")}>{score}</span>}
     </div>
   );
@@ -40,14 +40,8 @@ export function MatchRow({ match, home, away, projection, className }: { match: 
         <TeamLine team={away} score={s ? s.away : null} winner={!!s && match.status === "finished" && s.away > s.home} />
       </Link>
       {prefs.showProbabilities && projection && (
-        <div className="hidden w-[150px] shrink-0 sm:block">
-          <OutcomeBar outcome={projection.outcome} size="sm" />
-        </div>
-      )}
-      {projection && (
-        <div className="num hidden w-[64px] shrink-0 text-right text-xs text-subtle md:block" title="Gols esperados pelo modelo (mandante–visitante)">
-          {fmtNum(projection.expectedGoals.home, 1)}–{fmtNum(projection.expectedGoals.away, 1)}
-          <div className="text-[11px] text-faint">gols esp.</div>
+        <div className="hidden w-[120px] shrink-0 sm:block">
+          <OutcomeBar outcome={projection.outcome} size="sm" showValues={false} labels={[`Vitória ${home?.shortName ?? "mandante"}`, "Empate", `Vitória ${away?.shortName ?? "visitante"}`]} />
         </div>
       )}
       <FavoriteButton kind="favoriteMatches" id={match.id} label={label} size="sm" className="relative z-10" />

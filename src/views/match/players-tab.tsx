@@ -20,7 +20,7 @@ function Leaders({ team, squad }: { team?: Team; squad: SquadEntry[] }) {
   const top = [...squad].sort((a, b) => b.stats.goals + b.stats.assists - (a.stats.goals + a.stats.assists) || b.stats.shots - a.stats.shots).slice(0, 6);
   const hasRating = squad.some((e) => e.stats.rating !== null);
   return (
-    <Panel title={team?.name} bodyClassName="p-0">
+    <Panel title={team?.shortName} bodyClassName="p-0">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[520px] text-[13px]">
           <thead>
@@ -66,7 +66,7 @@ function Absences({ team, squad }: { team?: Team; squad: SquadEntry[] }) {
   const out = squad.filter((e) => e.availability.status !== "available");
   return (
     <div>
-      <p className="mb-2 text-xs font-medium text-ink">{team?.name}</p>
+      <p className="mb-2 text-xs font-medium text-ink">{team?.shortName}</p>
       {!out.length ? (
         <p className="text-[13px] text-subtle">Nenhum desfalque informado.</p>
       ) : (
@@ -93,12 +93,12 @@ function Absences({ team, squad }: { team?: Team; squad: SquadEntry[] }) {
 
 const LINE_Y = [90, 68, 42, 16];
 
-function Pitch({ team, lineup, squad, tone }: { team?: Team; lineup: Lineup; squad: SquadEntry[]; tone: "brand" | "info" }) {
+function Pitch({ team, lineup, squad, tone }: { team?: Team; lineup: Lineup; squad: SquadEntry[]; tone: "home" | "away" }) {
   const byId = new Map(squad.map((e) => [e.player.id, e.player]));
   return (
     <figure>
       <figcaption className="mb-2 flex items-baseline justify-between text-xs">
-        <span className="font-medium text-ink">{team?.name}</span>
+        <span className="font-medium text-ink">{team?.shortName}</span>
         <span className="num text-faint">{lineup.formation} · provável</span>
       </figcaption>
       <div className="relative aspect-[4/5] overflow-hidden rounded-md border border-rule bg-raised/60">
@@ -113,7 +113,7 @@ function Pitch({ team, lineup, squad, tone }: { team?: Team; lineup: Lineup; squ
           const p = byId.get(s.playerId);
           return (
             <div key={s.playerId} className="absolute flex w-[70px] -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-0.5" style={{ left: `${s.slot * 100}%`, top: `${LINE_Y[Math.min(3, s.line)]}%` }}>
-              <span className={cn("num grid size-7 place-items-center rounded-full text-[11px] font-semibold text-ground", tone === "brand" ? "bg-brand" : "bg-info")}>{p?.number}</span>
+              <span className={cn("num grid size-7 place-items-center rounded-full text-[11px] font-semibold text-ground", tone === "home" ? "bg-home" : "bg-away")}>{p?.number}</span>
               <span className="max-w-full truncate rounded-sm bg-surface/90 px-1 text-[10.5px] font-medium text-ink">{p?.shortName.split(" ").slice(-1)[0]}</span>
             </div>
           );
@@ -156,8 +156,8 @@ export function PlayersTab({ match, home, away, comp }: MatchCtx) {
             </p>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2">
-              <Pitch team={home} lineup={hl.data} squad={hs.data ?? []} tone="brand" />
-              <Pitch team={away} lineup={al.data} squad={as.data ?? []} tone="info" />
+              <Pitch team={home} lineup={hl.data} squad={hs.data ?? []} tone="home" />
+              <Pitch team={away} lineup={al.data} squad={as.data ?? []} tone="away" />
             </div>
           )}
         </Panel>

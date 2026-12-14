@@ -28,18 +28,9 @@ function TeamCell({ team, form, score, bold }: { team?: Team; form?: ReturnType<
   return (
     <div className="flex min-w-0 items-center gap-2.5">
       {team ? <Crest crest={team.crest} size={20} /> : <span className="size-5" />}
-      <span className={cn("min-w-0 truncate text-[14px] text-ink", bold && "font-semibold")}>{team?.name ?? "…"}</span>
+      <span className={cn("min-w-0 truncate text-[14px] text-ink", bold && "font-semibold")}>{team?.shortName ?? team?.name ?? "…"}</span>
       {form && <FormStrip results={form} size="sm" className="ml-1 hidden shrink-0 md:inline-flex" />}
       {score !== null && <span className={cn("num ml-auto pl-2 text-[15px] font-semibold", bold ? "text-ink" : "text-subtle")}>{score}</span>}
-    </div>
-  );
-}
-
-function Indicator({ label, value, title }: { label: string; value: React.ReactNode; title?: string }) {
-  return (
-    <div className="flex flex-col" title={title}>
-      <span className="num text-[13px] font-medium text-ink">{value}</span>
-      <span className="text-[11px] text-faint">{label}</span>
     </div>
   );
 }
@@ -49,23 +40,25 @@ function Expanded({ match, home, away, p }: { match: Match; home?: Team; away?: 
   return (
     <div className="grid gap-4 border-t border-rule bg-raised/40 px-4 py-4 sm:grid-cols-3 sm:px-5">
       <div>
-        <p className="mb-2 text-xs font-medium text-faint">Placares mais prováveis</p>
+        <p className="mb-2 text-xs font-medium text-faint">{match.status === "finished" ? "Antes do jogo, segundo o modelo" : "Estimativa do modelo"}</p>
         {p ? (
-          <ul className="flex flex-col gap-1.5">
-            {p.topScores.slice(0, 3).map((s) => (
-              <li key={`${s.home}-${s.away}`} className="num flex items-center gap-3 text-[13px]">
-                <span className="w-9 font-semibold text-ink">
-                  {s.home}–{s.away}
-                </span>
-                <span className="h-1.5 flex-1 rounded-full bg-raised">
-                  <span className="block h-full rounded-full bg-brand" style={{ width: `${Math.min(100, s.p * 400)}%` }} />
-                </span>
-                <span className="w-9 text-right text-subtle">{fmtPct(s.p)}</span>
-              </li>
+          <dl className="num flex flex-col gap-1.5 text-[13px]">
+            {[
+              [`Vitória ${home?.shortName ?? "mandante"}`, fmtPct(p.outcome.home)],
+              ["Empate", fmtPct(p.outcome.draw)],
+              [`Vitória ${away?.shortName ?? "visitante"}`, fmtPct(p.outcome.away)],
+              ["Gols esperados", `${fmtNum(p.expectedGoals.home, 1)}–${fmtNum(p.expectedGoals.away, 1)}`],
+              ["Mais de 2,5 gols", fmtPct(p.over25)],
+              ["Ambos marcam", fmtPct(p.btts)],
+            ].map(([k, v]) => (
+              <div key={k} className="flex items-baseline justify-between gap-3">
+                <dt className="truncate text-subtle">{k}</dt>
+                <dd className="font-medium text-ink">{v}</dd>
+              </div>
             ))}
-          </ul>
+          </dl>
         ) : (
-          <Skel className="h-16" />
+          <p className="text-[13px] text-subtle">Sem dado na fonte</p>
         )}
       </div>
       <div>
@@ -134,15 +127,8 @@ function MatchCard({ match, home, away, p }: { match: Match; home?: Team; away?:
           <TeamCell team={away} form={formOf(af.data, match.awayTeamId)} score={s ? s.away : null} bold={done && !!s && s.away > s.home} />
         </Link>
         {p && prefs.showProbabilities && (
-          <div className="hidden w-[168px] shrink-0 lg:block">
-            <OutcomeBar outcome={p.outcome} size="sm" />
-          </div>
-        )}
-        {p && (
-          <div className="hidden shrink-0 gap-5 xl:flex">
-            <Indicator label="gols esp." value={`${fmtNum(p.expectedGoals.home, 1)}–${fmtNum(p.expectedGoals.away, 1)}`} title="Gols esperados pelo modelo" />
-            <Indicator label="+2,5 gols" value={fmtPct(p.over25)} />
-            <Indicator label="ambos marcam" value={fmtPct(p.btts)} />
+          <div className="hidden w-[120px] shrink-0 sm:block">
+            <OutcomeBar outcome={p.outcome} size="sm" showValues={false} labels={[`Vitória ${home?.shortName ?? "mandante"}`, "Empate", `Vitória ${away?.shortName ?? "visitante"}`]} />
           </div>
         )}
         <div className="flex shrink-0 items-center">
@@ -203,7 +189,7 @@ export function MatchesView() {
       ms = ms.filter((m) => {
         const h = teams.get(m.homeTeamId);
         const a = teams.get(m.awayTeamId);
-        return normalise(`${h?.name} ${h?.city ?? ""} ${a?.name} ${a?.city ?? ""} ${m.venue ?? ""}`).includes(n);
+        return normalise(`${h?.name} ${h?.shortName} ${h?.city ?? ""} ${a?.name} ${a?.shortName} ${a?.city ?? ""} ${m.venue ?? ""}`).includes(n);
       });
     }
     if (onlyFav && hydrated) ms = ms.filter((m) => prefs.favoriteMatches.includes(m.id) || prefs.favoriteTeams.includes(m.homeTeamId) || prefs.favoriteTeams.includes(m.awayTeamId));

@@ -96,7 +96,6 @@ export function expandProjection(p: FeedProjection): Projection {
   };
   let o15 = 0, o25 = 0, o35 = 0, btts = 0, eh = 0, ea = 0, mass = 0;
   const totals = [0, 0, 0, 0, 0, 0, 0];
-  const top: { home: number; away: number; p: number }[] = [];
   for (let i = 0; i <= M; i++) {
     for (let j = 0; j <= M; j++) {
       const q = (grid[i][j] / total) * scale[i > j ? "home" : i === j ? "draw" : "away"];
@@ -109,10 +108,8 @@ export function expandProjection(p: FeedProjection): Projection {
       if (i + j > 3.5) o35 += q;
       if (i > 0 && j > 0) btts += q;
       totals[Math.min(6, i + j)] += q;
-      if (i < 6 && j < 6) top.push({ home: i, away: j, p: q });
     }
   }
-  top.sort((a, b) => b.p - a.p);
   let acc = 0, lo = -1, hi = 6;
   for (let k = 0; k <= 6; k++) {
     acc += totals[k] / mass;
@@ -143,7 +140,6 @@ export function expandProjection(p: FeedProjection): Projection {
     over35: clamp(round(o35 / mass, 4)),
     btts: clamp(round(btts / mass, 4)),
     scoreMatrix: grid.slice(0, 6).map((row) => row.slice(0, 6).map((q) => clamp(round(q / mass, 4)))),
-    topScores: top.slice(0, 5).map((t) => ({ ...t, p: clamp(round(t.p / mass, 4)) })),
     totalGoals: totals.map((q) => clamp(round(q / mass, 4))),
     totalGoals80: [Math.max(0, lo), hi],
     expectedCorners: null,
