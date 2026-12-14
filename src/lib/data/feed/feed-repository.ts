@@ -93,17 +93,22 @@ function projectionOf(ix: Index, matchId: string): Projection | null {
   return p;
 }
 
+/** Weekly collection time, or the later score refresh made by the 30-minute build (it writes lastUpdated). */
+function latestUpdate(feed: Feed) {
+  return Date.parse(feed.lastUpdated) > Date.parse(feed.generatedAt) ? feed.lastUpdated : feed.generatedAt;
+}
+
 export class FeedRepository implements MatchdayRepository {
   async getMeta(): Promise<FeedMeta> {
     const { feed } = await load();
-    return { isDemo: false, lastUpdated: feed.generatedAt, today: todayISO(), timezone: TIMEZONE, sourceName: feed.source.name };
+    return { isDemo: false, lastUpdated: latestUpdate(feed), today: todayISO(), timezone: TIMEZONE, sourceName: feed.source.name };
   }
 
   async getDataSources(): Promise<DataSource[]> {
     const { feed } = await load();
     const at = feed.generatedAt;
     return [
-      { id: "football-data", name: "football-data.org (plano gratuito)", kind: "partidas", description: "Calendário, placares, classificação e dados dos clubes de 12 competições.", updatedAt: at, isDemo: false },
+      { id: "football-data", name: "football-data.org (plano gratuito)", kind: "partidas", description: "Calendário, placares, classificação e dados dos clubes de 12 competições. Placares conferidos a cada 30 minutos.", updatedAt: latestUpdate(feed), isDemo: false },
       { id: "modelo-poisson-elo", name: "Modelo Poisson + Elo do Matchday", kind: "modelo", description: "Probabilidades calculadas só com jogos anteriores, congeladas antes do apito.", updatedAt: at, isDemo: false },
       { id: "texto-regras", name: "Texto por regras", kind: "texto", description: "Análise escrita a partir dos números da própria página, sem IA.", updatedAt: at, isDemo: false },
     ];

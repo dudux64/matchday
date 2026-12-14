@@ -37,6 +37,21 @@ python -X utf8 -m pipeline.run --lookahead-days 6
 Isso atualiza os resultados da semana anterior e cria as projeções de segunda a domingo. Depois, enviar
 o novo `public/data/feed.json` para a branch `main` publica o site atualizado.
 
+## Placares a cada 30 minutos
+
+Entre uma coleta semanal e outra, o workflow de publicação também roda a cada 30 minutos (exceto de
+madrugada) e chama `python -m pipeline.refresh_scores`. O script consulta a football-data.org e atualiza
+só o status e o placar dos jogos que já estão no `feed.json`: projeções, lista de jogos e data da coleta
+não mudam. A mudança vale apenas para aquele build e nunca é gravada no repositório.
+
+- O site só é republicado quando algum placar ou status mudou em relação ao que está no ar.
+- O feed corrigido passa pela mesma validação do site (`scripts/check-feed.ts`); se falhar, o build usa o
+  feed original.
+- O token fica no secret `FOOTBALL_DATA_TOKEN` do repositório. Sem ele, o site continua com os dados da
+  coleta semanal.
+- O plano grátis entrega os placares com algum atraso, e o GitHub pode atrasar execuções agendadas. Na
+  prática, o placar aparece no site entre 15 e 45 minutos depois.
+
 ## Publicação
 
 O workflow `.github/workflows/pages.yml`:

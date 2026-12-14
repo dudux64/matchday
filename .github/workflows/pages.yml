@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch: {}
+  # Placares: a cada 30 minutos, exceto de madrugada no horário de Brasília (02h às 07h).
+  schedule:
+    - cron: "*/30 0-4,10-23 * * *"
 
 permissions:
   contents: read
@@ -17,24 +20,62 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.scores.outputs.publish }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Atualiza status e placares no feed só dentro deste build. Nada é gravado no repositório.
+      - name: Atualizar placares
+        id: scores
+        env:
+          FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
+          SITE_FEED: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data/feed.json
+        run: |
+          cp public/data/feed.json "$RUNNER_TEMP/feed-original.json"
+          python -X utf8 -m pipeline.refresh_scores
+          # Agendado: só publica se algum placar ou status mudou em relação ao site no ar.
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            curl -sf "$SITE_FEED" -o "$RUNNER_TEMP/feed-live.json" || echo '{}' > "$RUNNER_TEMP/feed-live.json"
+            python - "$RUNNER_TEMP/feed-live.json" <<'PY' >> "$GITHUB_OUTPUT"
+          import json, sys
+          key = lambda f: sorted((m["id"], m["status"], json.dumps(m.get("score"))) for m in f.get("matches", []))
+          live = json.load(open(sys.argv[1], encoding="utf-8"))
+          new = json.load(open("public/data/feed.json", encoding="utf-8"))
+          print("publish=" + ("true" if key(live) != key(new) or live.get("generatedAt") != new.get("generatedAt") else "false"))
+          PY
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-node@v4
+        if: steps.scores.outputs.publish == 'true'
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - if: steps.scores.outputs.publish == 'true'
+        run: npm ci
+      - name: Validar o feed (volta ao original se falhar)
+        if: steps.scores.outputs.publish == 'true'
+        run: |
+          npx tsx --tsconfig tsconfig.json scripts/check-feed.ts || cp "$RUNNER_TEMP/feed-original.json" public/data/feed.json
       - name: Gerar o site estático
+        if: steps.scores.outputs.publish == 'true'
         env:
           MATCHDAY_EXPORT: "1"
           NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
         run: npx next build
       - uses: actions/upload-pages-artifact@v3
+        if: steps.scores.outputs.publish == 'true'
         with:
           path: out
 
   deploy:
     needs: build
+    if: needs.build.outputs.publish == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

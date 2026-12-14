@@ -81,6 +81,8 @@ python -X utf8 -m pipeline.run --lookahead-days 6
 O coletor (`pipeline/`) é Python puro, sem dependências externas. Ele baixa os dados, guarda tudo num
 SQLite local, calcula as projeções e escreve `public/data/feed.json`, o único arquivo que o site lê.
 Quando esse arquivo é enviado ao repositório, o GitHub Actions gera e publica o site de novo.
+Entre uma coleta e outra, o GitHub Actions confere os placares a cada 30 minutos e republica o site quando
+algum jogo muda (veja [docs/COMO-FUNCIONA.md](docs/COMO-FUNCIONA.md)).
 
 Para rodar a coleta é preciso um token gratuito da football-data.org num arquivo `.env.local`, que
 nunca vai para o repositório:
