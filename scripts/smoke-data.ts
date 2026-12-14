@@ -34,7 +34,7 @@ async function common(name: string, repo: MatchdayRepository, standingsId: strin
   check(first, `${name}: há jogo com projeção nos próximos 7 dias`);
   const p = (await repo.getProjection(first!))!;
   check(sums1(p.outcome), `${name}: probabilidades somam 100%`);
-  check(p.topScores.length > 0 && p.totalGoals80[0] <= p.totalGoals80[1], `${name}: placares e faixa de gols`);
+  check(p.totalGoals80[0] <= p.totalGoals80[1], `${name}: faixa de gols`);
   const a = await repo.getMatchAnalysis(first!);
   check(a && a.headline.length > 10 && !/null|undefined|NaN/.test(a.headline + a.summary + a.conclusion), `${name}: análise sem "null/undefined/NaN"`);
   const h = await repo.getHistory({ from: addDays(t, -60), to: t });

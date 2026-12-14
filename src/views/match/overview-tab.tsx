@@ -7,7 +7,7 @@ import { fmtInt, fmtNum, fmtPct, fmtTime } from "@/lib/format";
 import { useAnalysis, useStandings, useTeamStats } from "@/lib/queries";
 import { cn } from "cn";
 import type { MatchCtx } from "./context";
-import { Kind, MirrorRow, TeamsLegend } from "./shared";
+import { MirrorRow, TeamsLegend } from "./shared";
 
 export function OverviewTab({ match, home, away, comp, projection: p, goTo }: MatchCtx) {
   const analysis = useAnalysis(match.id);
@@ -25,14 +25,16 @@ export function OverviewTab({ match, home, away, comp, projection: p, goTo }: Ma
   return (
     <div className="flex flex-col gap-5">
       {p ? (
+<div className="flex flex-col gap-2">
         <Figures
           items={[
-            { label: "Gols esperados", value: `${fmtNum(p.expectedGoals.home, 2)}–${fmtNum(p.expectedGoals.away, 2)}`, sub: <Kind kind="estimado" /> },
-            { label: "Mais de 2,5 gols", value: fmtPct(p.over25), sub: <Kind kind="estimado" /> },
-            { label: "Ambos marcam", value: fmtPct(p.btts), sub: <Kind kind="estimado" /> },
-            { label: "Placar mais provável", value: `${p.topScores[0].home}–${p.topScores[0].away}`, sub: <span className="num">{fmtPct(p.topScores[0].p)} de chance</span> },
+            { label: "Gols esperados", value: `${fmtNum(p.expectedGoals.home, 2)}–${fmtNum(p.expectedGoals.away, 2)}` },
+            { label: "Mais de 2,5 gols", value: fmtPct(p.over25) },
+            { label: "Ambos marcam", value: fmtPct(p.btts) },
           ]}
         />
+          <p className="text-xs text-faint">Estimativas do modelo, feitas antes do jogo.</p>
+        </div>
       ) : (
         <Skel className="h-[90px] rounded-lg" />
       )}

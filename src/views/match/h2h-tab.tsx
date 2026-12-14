@@ -66,7 +66,7 @@ export function H2HTab({ match, home, away }: MatchCtx) {
                     href={`/partida/${m.id}`}
                     className={cn(
                       "relative z-10 grid h-8 min-w-[54px] place-items-center rounded-md px-2 text-[13px] font-semibold ring-4 ring-surface transition-transform hover:-translate-y-px",
-                      r === "V" ? "bg-brand text-ground" : r === "D" ? "bg-info text-ground" : "bg-control text-ink",
+                      r === "V" ? "bg-home text-ground" : r === "D" ? "bg-away text-ground" : "bg-control text-ink",
                     )}
                     aria-label={`${fmtShortNumeric(m.kickoff)}: ${m.homeTeamId === match.homeTeamId ? home?.name : away?.name} ${m.score?.home} a ${m.score?.away}`}
                   >
@@ -85,9 +85,9 @@ export function H2HTab({ match, home, away }: MatchCtx) {
           </ol>
         </div>
         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-subtle">
-          <span className="flex items-center gap-1.5"><span className="size-2 rounded-sm bg-brand" aria-hidden />Vitória {home?.shortName}</span>
+          <span className="flex items-center gap-1.5"><span className="size-2 rounded-sm bg-home" aria-hidden />Vitória {home?.shortName}</span>
           <span className="flex items-center gap-1.5"><span className="size-2 rounded-sm bg-control" aria-hidden />Empate</span>
-          <span className="flex items-center gap-1.5"><span className="size-2 rounded-sm bg-info" aria-hidden />Vitória {away?.shortName}</span>
+          <span className="flex items-center gap-1.5"><span className="size-2 rounded-sm bg-away" aria-hidden />Vitória {away?.shortName}</span>
           <span>Mais de 2,5 gols em {o25} de {n}</span>
         </div>
       </Panel>

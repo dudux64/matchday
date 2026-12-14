@@ -6,17 +6,17 @@
 
 /*
  * Matchday design tokens.
- * Base style: "data-terminal" (tasteskill, seed 893343386), adapted to the brief:
- * graphite instead of pure black, Geist, emerald as the single selection/data hue,
- * a discreet blue for secondary information. Colour lives on data, not on chrome.
+ * Black and graphite grounds, warm off-white text, gold only as the accent (focus, links,
+ * selection, the active item). Home and away are two neutral steps, not two hues.
+ * The system face (SF Pro on Apple, Segoe UI on Windows). Colour lives on data, not on chrome.
  */
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, monospace;
-  --font-display: var(--font-barlow-condensed), var(--font-barlow), ui-sans-serif, sans-serif;
+  --font-display: var(--font-sans);
   --font-heading: var(--font-sans);
 
   /* Matchday roles */
@@ -32,6 +32,8 @@
   --color-brand: var(--brand);
   --color-brand-soft: var(--brand-soft);
   --color-info: var(--info);
+  --color-home: var(--home);
+  --color-away: var(--away);
   --color-info-soft: var(--info-soft);
   --color-win: var(--win);
   --color-draw: var(--draw);
@@ -83,25 +85,27 @@
 
 /* Light (alternative theme) */
 :root {
-  --ground: #f5f6f7;
+  --ground: #f6f5f2;
   --surface: #ffffff;
-  --raised: #f1f2f4;
-  --active: #e9ebee;
-  --rule: #eceef1;
-  --control: #cdd1d7;
-  --ink: #111214;
-  --subtle: #555a62;
-  --faint: #676c74;
-  --brand: #0b8a5e;
-  --brand-soft: #e3f4ec;
-  --info: #2f6db8;
-  --info-soft: #e6eef8;
-  --win: #0b8a5e;
-  --draw: #8a8f97;
-  --loss: #c4242a;
-  --loss-soft: #fdecea;
-  --warn: #93590a;
-  --warn-soft: #fbf1df;
+  --raised: #efede8;
+  --active: #e6e3dc;
+  --rule: #e9e6e0;
+  --control: #cfcac1;
+  --ink: #121110;
+  --subtle: #57534c;
+  --faint: #6b665e;
+  --home: #1b1a18;
+  --away: #8a857b;
+  --brand: #8a6a1f;
+  --brand-soft: #f4ecd9;
+  --info: #8a857b;
+  --info-soft: #eeece7;
+  --win: #3f7a4a;
+  --draw: #8a857b;
+  --loss: #a5403a;
+  --loss-soft: #f7e9e7;
+  --warn: #8a5b0a;
+  --warn-soft: #f6eedb;
 
   --background: var(--ground);
   --foreground: var(--ink);
@@ -109,7 +113,7 @@
   --card-foreground: var(--ink);
   --popover: var(--surface);
   --popover-foreground: var(--ink);
-  --primary: #15171a;
+  --primary: #121110;
   --primary-foreground: #ffffff;
   --secondary: var(--raised);
   --secondary-foreground: var(--ink);
@@ -118,7 +122,7 @@
   --accent: var(--active);
   --accent-foreground: var(--ink);
   --destructive: var(--loss);
-  --border: #e3e5e9;
+  --border: #e4e1da;
   --input: var(--control);
   --ring: var(--brand);
   --chart-1: var(--brand);
@@ -126,37 +130,39 @@
   --chart-3: #9aa0a8;
   --chart-4: #c4c8ce;
   --chart-5: var(--loss);
-  --grid: #e8eaed;
+  --grid: #e9e6e0;
   --radius: 8px;
   color-scheme: light;
 }
 
 /* Dark graphite (main theme) */
 .dark {
-  --ground: #0e1110;
-  --surface: #141817;
-  --raised: #1b201e;
-  --active: #232927;
-  --rule: #1f2422;
-  --control: #39403d;
-  --ink: #eef1ef;
-  --subtle: #a6aeaa;
-  --faint: #8e9692;
-  --brand: #3cc48f;
-  --brand-soft: #16271f;
-  --info: #6e9fe0;
-  --info-soft: #172131;
-  --win: #3cc48f;
-  --draw: #8d9098;
-  --loss: #e5566f;
-  --loss-soft: #2c1a20;
-  --warn: #d9a441;
-  --warn-soft: #2a2416;
+  --ground: #0a0a0a;
+  --surface: #121212;
+  --raised: #1a1a19;
+  --active: #232321;
+  --rule: #1f1f1d;
+  --control: #3d3b38;
+  --ink: #f2efe8;
+  --subtle: #b3ada2;
+  --faint: #8f8a80;
+  --home: #ebe6da;
+  --away: #9a958b;
+  --brand: #c9a24c;
+  --brand-soft: #231d10;
+  --info: #9a958b;
+  --info-soft: #1c1b19;
+  --win: #8db592;
+  --draw: #7c776e;
+  --loss: #c98a84;
+  --loss-soft: #271a18;
+  --warn: #d0a445;
+  --warn-soft: #241e10;
 
-  --primary: #ececee;
-  --primary-foreground: #0e1110;
-  --border: #232927;
-  --grid: #232927;
+  --primary: #f2efe8;
+  --primary-foreground: #0a0a0a;
+  --border: #232321;
+  --grid: #232321;
   color-scheme: dark;
 }
 
@@ -272,8 +278,9 @@ html[data-density="compact"] .md-table th[scope="row"] {
   padding-bottom: 0.3rem;
 }
 
-/* Scoreboard face: condensed Barlow for the wordmark, kickoff times, scores and headline figures. */
+/* Scoreboard face: the system face, tightened, with tabular figures for scores and headline numbers. */
 @utility display {
   font-family: var(--font-display);
-  letter-spacing: -0.005em;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }

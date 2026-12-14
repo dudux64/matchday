@@ -9,9 +9,9 @@ import { usePreferences } from "@/lib/preferences";
 import { cn } from "cn";
 
 const LETTER: Record<ResultLetter, { cls: string; name: string }> = {
-  V: { cls: "bg-win text-ground", name: "vitória" },
-  E: { cls: "bg-draw/70 text-ground", name: "empate" },
-  D: { cls: "bg-loss text-ground", name: "derrota" },
+  V: { cls: "bg-active text-win", name: "vitória" },
+  E: { cls: "bg-active text-faint", name: "empate" },
+  D: { cls: "bg-active text-loss", name: "derrota" },
 };
 
 /** Last results, most recent on the right. */
@@ -36,9 +36,9 @@ export function FormStrip({ results, size = "md", className }: { results: Result
 /** The 1X2 strip: the signature element of Matchday. Widths animate in once. */
 export function OutcomeBar({ outcome, labels, size = "md", showValues = true, className }: { outcome: Projection["outcome"]; labels?: [string, string, string]; size?: "sm" | "md" | "lg"; showValues?: boolean; className?: string }) {
   const parts = [
-    { key: "home", v: outcome.home, cls: "bg-brand", label: labels?.[0] ?? "Mandante" },
+    { key: "home", v: outcome.home, cls: "bg-home", label: labels?.[0] ?? "Mandante" },
     { key: "draw", v: outcome.draw, cls: "bg-control", label: labels?.[1] ?? "Empate" },
-    { key: "away", v: outcome.away, cls: "bg-info", label: labels?.[2] ?? "Visitante" },
+    { key: "away", v: outcome.away, cls: "bg-away", label: labels?.[2] ?? "Visitante" },
   ];
   const h = size === "sm" ? "h-1.5" : size === "lg" ? "h-2.5" : "h-2";
   return (
@@ -50,7 +50,7 @@ export function OutcomeBar({ outcome, labels, size = "md", showValues = true, cl
             className={cn("h-full", p.cls, i === 0 && "rounded-l-full", i === 2 && "rounded-r-full")}
             initial={{ flexGrow: 0.0001, flexBasis: 0 }}
             animate={{ flexGrow: Math.max(p.v, 0.001) }}
-            transition={{ duration: 0.6, ease: [0.2, 0, 0, 1], delay: 0.05 * i }}
+            transition={{ duration: 0.24, ease: [0.2, 0, 0, 1], delay: 0.03 * i }}
           />
         ))}
       </div>

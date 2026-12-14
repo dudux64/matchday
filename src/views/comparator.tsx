@@ -14,12 +14,12 @@ import { useQueryParams } from "@/lib/use-selected-date";
 import { MirrorRow, usePrefersReducedMotion } from "./match/shared";
 import { FilterSelect } from "./overview";
 
-function TeamPicker({ label, value, onChange, teams, tone }: { label: string; value: string; onChange: (v: string) => void; teams: Team[]; tone: "brand" | "info" }) {
+function TeamPicker({ label, value, onChange, teams, tone }: { label: string; value: string; onChange: (v: string) => void; teams: Team[]; tone: "home" | "away" }) {
   const comps = useCompetitions();
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-      <span className={`flex items-center gap-1.5 text-xs font-medium ${tone === "brand" ? "text-brand" : "text-info"}`}>
-        <span className={`size-2 rounded-full ${tone === "brand" ? "bg-brand" : "bg-info"}`} aria-hidden />
+      <span className={`flex items-center gap-1.5 text-xs font-medium ${tone === "home" ? "text-home" : "text-away"}`}>
+        <span className={`size-2 rounded-full ${tone === "home" ? "bg-home" : "bg-away"}`} aria-hidden />
         {label}
       </span>
       <FilterSelect label={label} value={value} onChange={onChange}>
@@ -30,7 +30,7 @@ function TeamPicker({ label, value, onChange, teams, tone }: { label: string; va
               .sort((a, b) => a.name.localeCompare(b.name))
               .map((t) => (
                 <option key={t.id} value={t.id}>
-                  {t.name}
+                  {t.shortName}
                 </option>
               ))}
           </optgroup>
@@ -49,7 +49,7 @@ function Identity({ team, stats, align }: { team?: Team; stats?: TeamStatistics;
     <div className={`flex min-w-0 flex-1 flex-col gap-2 ${align === "right" ? "items-end text-right" : ""}`}>
       {team && <Crest crest={team.crest} size={40} />}
       <div className={`flex min-w-0 max-w-full items-center gap-1 ${align === "right" ? "flex-row-reverse" : ""}`}>
-        <p className="truncate text-[16px] font-semibold text-ink sm:text-[18px]"><span className="sm:hidden">{team?.shortName}</span><span className="hidden sm:inline">{team?.name}</span></p>
+        <p className="truncate text-[16px] font-semibold text-ink sm:text-[18px]">{team?.shortName}</p>
         {team && <FavoriteButton kind="favoriteTeams" id={team.id} label={team.name} size="sm" />}
       </div>
       <p className="text-xs text-faint">
@@ -96,7 +96,7 @@ export function ComparatorView() {
       <PageHeader title="Comparador" description="Dois clubes lado a lado na temporada 2026/27." />
 
       <div className="mt-5 flex flex-col gap-3 rounded-lg border border-rule bg-surface p-4 sm:flex-row sm:items-end">
-        <TeamPicker label="Clube A" value={a} onChange={(v) => set({ a: v, b })} teams={teams} tone="brand" />
+        <TeamPicker label="Clube A" value={a} onChange={(v) => set({ a: v, b })} teams={teams} tone="home" />
         <button
           type="button"
           onClick={() => set({ a: b, b: a })}
@@ -105,7 +105,7 @@ export function ComparatorView() {
         >
           <ArrowLeftRight className="size-4" />
         </button>
-        <TeamPicker label="Clube B" value={b} onChange={(v) => set({ a, b: v })} teams={teams} tone="info" />
+        <TeamPicker label="Clube B" value={b} onChange={(v) => set({ a, b: v })} teams={teams} tone="away" />
       </div>
 
       {!sameLeague && ta && tb && (
@@ -158,8 +158,8 @@ export function ComparatorView() {
                           labelFormatter={(l) => `Jogo ${l}`}
                           formatter={(v, name) => [`${v} pts`, name === "a" ? ta?.shortName : tb?.shortName]}
                         />
-                        <Line type="monotone" dataKey="a" stroke="var(--color-brand)" strokeWidth={2} dot={false} isAnimationActive={!reduced} animationDuration={700} />
-                        <Line type="monotone" dataKey="b" stroke="var(--color-info)" strokeWidth={2} dot={false} isAnimationActive={!reduced} animationDuration={700} />
+                        <Line type="monotone" dataKey="a" stroke="var(--color-home)" strokeWidth={2} dot={false} isAnimationActive={!reduced} animationDuration={250} />
+                        <Line type="monotone" dataKey="b" stroke="var(--color-away)" strokeWidth={2} dot={false} isAnimationActive={!reduced} animationDuration={250} />
                       </LineChart>
                     </ResponsiveContainer>
                   </div>
@@ -173,8 +173,8 @@ export function ComparatorView() {
                     <thead>
                       <tr className="text-xs">
                         <th scope="col" className="px-4 py-2 text-left font-normal text-faint">% dos jogos</th>
-                        <th scope="col" className="px-3 py-2 text-right font-medium text-brand">{ta?.shortName}</th>
-                        <th scope="col" className="px-4 py-2 text-right font-medium text-info">{tb?.shortName}</th>
+                        <th scope="col" className="px-3 py-2 text-right font-medium text-home">{ta?.shortName}</th>
+                        <th scope="col" className="px-4 py-2 text-right font-medium text-away">{tb?.shortName}</th>
                       </tr>
                     </thead>
                     <tbody>

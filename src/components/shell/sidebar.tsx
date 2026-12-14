@@ -1,5 +1,6 @@
 "use client";
 
+import { DATA_SOURCE } from "@/lib/data";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
@@ -74,8 +75,12 @@ export function Sidebar() {
       <div className="border-t border-rule px-2 py-3">
         {!collapsed && (
           <div className="mb-2 px-3 text-xs leading-5 text-faint">
-            <p className="font-medium text-subtle">{meta.data?.isDemo === false ? `Dados reais · ${meta.data.sourceName ?? ""}` : "Dados de demonstração"}</p>
-            <p className="num">{meta.data ? `Atualizado ${meta.data.isDemo ? "" : `em ${fmtNumericDate(meta.data.lastUpdated)} `}às ${fmtTime(meta.data.lastUpdated)}` : "Carregando…"}</p>
+            <p className="font-medium text-subtle">{DATA_SOURCE === "demo" ? "Dados de demonstração" : "Dados reais · football-data.org"}</p>
+            {meta.data ? (
+              <p className="num">{`Atualizado ${meta.data.isDemo ? "" : `em ${fmtNumericDate(meta.data.lastUpdated)} `}às ${fmtTime(meta.data.lastUpdated)}`}</p>
+            ) : (
+              <p className="skel mt-1 h-3.5 w-40" aria-hidden />
+            )}
           </div>
         )}
         <Tooltip disabled={!collapsed}>

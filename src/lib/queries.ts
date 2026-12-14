@@ -20,7 +20,7 @@ export const useMatchesByDate = (date: string | null) =>
 export const useMatchCalendar = (from: string, to: string) =>
   useQuery({ queryKey: ["calendar", from, to], queryFn: () => r.getMatchCalendar(from, to), staleTime: Infinity });
 
-export const useMatch = (id: string) => useQuery({ queryKey: ["match", id], queryFn: () => r.getMatch(id), refetchInterval: 60_000 });
+export const useMatch = (id: string, enabled = true) => useQuery({ queryKey: ["match", id], queryFn: () => r.getMatch(id), refetchInterval: 60_000, enabled });
 
 export const useTeamMatches = (teamId: string | undefined, opts: { before?: string; limit?: number; status?: "finished" | "scheduled" } = {}) =>
   useQuery({ queryKey: ["team-matches", teamId, opts], queryFn: () => r.getTeamMatches(teamId!, opts), enabled: !!teamId });

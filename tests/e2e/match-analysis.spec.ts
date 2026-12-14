@@ -30,7 +30,7 @@ test("projeções marcam o que é estimado e mostram metodologia", async ({ page
   await page.goto(`/partida/${MATCH_WITH_FULL_DATA}?aba=projecoes`);
   const panel = page.getByRole("tabpanel");
   await expect(panel.getByText("Estimado").first()).toBeVisible();
-  await expect(panel.getByText("Observado").first()).toBeVisible();
+  await expect(panel.getByText("Nos jogos disputados").first()).toBeVisible();
   await expect(panel.getByText("Como esta projeção foi feita")).toBeVisible();
   await expect(panel.getByText("Limitações", { exact: true })).toBeVisible();
 });

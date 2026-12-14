@@ -11,12 +11,12 @@ import { capitalize, dateOf, fmtLongDate, fmtTime } from "@/lib/format";
 import { useForm } from "@/lib/queries";
 import { cn } from "cn";
 
-function Side({ team, align, form }: { team?: Team; align: "left" | "right"; form: ReturnType<typeof formOf> }) {
+function Side({ team, align, form, dim = false }: { team?: Team; align: "left" | "right"; form: ReturnType<typeof formOf>; dim?: boolean }) {
   return (
     <div className={cn("flex min-w-0 flex-1 flex-col gap-2", align === "right" ? "items-end text-right" : "items-start")}>
       {team && <Crest crest={team.crest} size={44} className="sm:size-14" title={`Escudo do ${team.name}`} />}
       <div className={cn("flex min-w-0 max-w-full items-center gap-1", align === "right" && "flex-row-reverse")}>
-        <h2 className="min-w-0 truncate text-[16px] font-semibold leading-6 tracking-[-0.01em] text-ink sm:text-[19px]"><span className="sm:hidden">{team?.shortName ?? "…"}</span><span className="hidden sm:inline">{team?.name ?? "…"}</span></h2>
+        <h2 className={cn("min-w-0 truncate text-[16px] font-semibold leading-6 tracking-[-0.01em] sm:text-[19px]", dim ? "text-subtle" : "text-ink")}>{team?.shortName ?? "…"}</h2>
         {team && <FavoriteButton kind="favoriteTeams" id={team.id} label={team.name} size="sm" />}
       </div>
       <FormStrip results={form} />
@@ -28,6 +28,10 @@ export function MatchHeader({ match, home, away, comp, projection }: { match: Ma
   const hf = useForm(match.homeTeamId, match.kickoff);
   const af = useForm(match.awayTeamId, match.kickoff);
   const day = dateOf(match.kickoff);
+  const s = match.score;
+  const finished = match.status === "finished" && !!s;
+  const winner = finished ? (s!.home > s!.away ? "home" : s!.home < s!.away ? "away" : "draw") : null;
+  const result = winner === "home" ? `Vitória do ${home?.shortName ?? "mandante"}` : winner === "away" ? `Vitória do ${away?.shortName ?? "visitante"}` : winner === "draw" ? "Empate" : null;
   return (
     <section aria-labelledby="partida-titulo" className="rounded-lg border border-rule bg-surface">
       <h1 id="partida-titulo" className="sr-only">
@@ -51,7 +55,7 @@ export function MatchHeader({ match, home, away, comp, projection }: { match: Ma
       </div>
 
       <div className="flex items-start gap-3 px-4 pt-5 pb-4 sm:gap-6 sm:px-8 sm:pt-6">
-        <Side team={home} align="left" form={formOf(hf.data, match.homeTeamId)} />
+        <Side team={home} align="left" form={formOf(hf.data, match.homeTeamId)} dim={winner === "away"} />
         <div className="flex shrink-0 flex-col items-center gap-1 pt-2 sm:pt-3">
           {match.status === "scheduled" ? (
             <>
@@ -60,22 +64,28 @@ export function MatchHeader({ match, home, away, comp, projection }: { match: Ma
             </>
           ) : (
             <>
-              <span className="num text-[30px] font-semibold leading-9 tracking-[-0.02em] text-ink sm:text-[38px]">
-                {match.score?.home}
-                <span className="px-1.5 text-faint">–</span>
-                {match.score?.away}
+              <span className={cn("num font-semibold tracking-[-0.03em]", finished ? "text-[40px] leading-[44px] sm:text-[56px] sm:leading-[60px]" : "text-[30px] leading-9 sm:text-[38px]")}>
+                <span className={winner === "away" ? "text-subtle" : "text-ink"}>{s?.home}</span>
+                <span className="px-2 text-faint">–</span>
+                <span className={winner === "home" ? "text-subtle" : "text-ink"}>{s?.away}</span>
               </span>
               {match.status === "live" ? <LiveDot minute={match.minute} /> : <span className="text-xs text-faint">Encerrado</span>}
             </>
           )}
         </div>
-        <Side team={away} align="right" form={formOf(af.data, match.awayTeamId)} />
+        <Side team={away} align="right" form={formOf(af.data, match.awayTeamId)} dim={winner === "home"} />
       </div>
 
       <div className="flex flex-col gap-3 px-4 pb-4 sm:px-8 sm:pb-5">
-        {projection ? (
+        {projection && finished ? (
+          <div className="mx-auto w-full max-w-[360px]">
+            {result && <p className="mb-4 text-center text-[15px] font-semibold text-ink">{result}</p>}
+            <p className="mb-1.5 text-center text-xs text-faint">Antes do jogo</p>
+            <OutcomeBar outcome={projection.outcome} size="sm" labels={[`Vitória ${home?.shortName ?? "mandante"}`, "Empate", `Vitória ${away?.shortName ?? "visitante"}`]} />
+          </div>
+        ) : projection ? (
           <div>
-            <div className="mb-1.5 flex justify-between text-[11px] text-faint">
+            <div className="mb-1.5 flex justify-between text-xs text-faint">
               <span>Vitória {home?.shortName}</span>
               <span>Empate</span>
               <span>Vitória {away?.shortName}</span>

@@ -3,6 +3,8 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo } from "react";
 import { todayISO } from "@/lib/data";
+import { dateOf } from "@/lib/format";
+import { useMatch } from "@/lib/queries";
 
 const DATE_PAGES = ["/", "/jogos"];
 const VALID = /^\d{4}-\d{2}-\d{2}$/;
@@ -14,7 +16,11 @@ export function useSelectedDate() {
   const pathname = usePathname();
   const today = useMemo(() => todayISO(), []);
   const raw = sp.get("data");
-  const date = raw && VALID.test(raw) ? raw : today;
+  // On a match page the day shown is the match's own day (in Brasília time), not today.
+  const matchId = pathname.match(/^\/partida\/([^/]+)/)?.[1] ?? "";
+  const match = useMatch(matchId, !!matchId);
+  const matchDay = match.data ? dateOf(match.data.kickoff) : null;
+  const date = raw && VALID.test(raw) ? raw : (matchDay ?? today);
 
   const setDate = useCallback(
     (next: string) => {

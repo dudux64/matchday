@@ -28,12 +28,12 @@ export function MirrorRow({
     <div className={cn("flex h-1.5 flex-1 rounded-full bg-raised", side === "home" && "justify-end")}>
       {v !== null && (
         <motion.div
-          className={cn("h-full rounded-full", side === "home" ? "bg-brand" : "bg-info", better && better !== side && "opacity-45")}
+          className={cn("h-full rounded-full", side === "home" ? "bg-home" : "bg-away", better && better !== side && "opacity-45")}
           initial={reduced ? false : { width: 0 }}
           style={reduced ? { width: `${(v / max) * 100}%` } : undefined}
           whileInView={{ width: `${(v / max) * 100}%` }}
           viewport={{ once: true }}
-          transition={{ duration: 0.55, ease: [0.2, 0, 0, 1] }}
+          transition={{ duration: 0.24, ease: [0.2, 0, 0, 1] }}
         />
       )}
     </div>
@@ -68,12 +68,12 @@ export function TeamsLegend({ home, away, className }: { home?: Team; away?: Tea
   return (
     <div className={cn("flex items-center justify-between text-xs", className)}>
       <span className="flex items-center gap-1.5 font-medium text-ink">
-        <span className="size-2 rounded-full bg-brand" aria-hidden />
+        <span className="size-2 rounded-full bg-home" aria-hidden />
         {home?.shortName}
       </span>
       <span className="flex items-center gap-1.5 font-medium text-ink">
         {away?.shortName}
-        <span className="size-2 rounded-full bg-info" aria-hidden />
+        <span className="size-2 rounded-full bg-away" aria-hidden />
       </span>
     </div>
   );
@@ -84,12 +84,11 @@ export function Kind({ kind }: { kind: "observado" | "estimado" }) {
   return (
     <span
       className={cn(
-        "inline-flex h-[18px] items-center rounded-sm px-1.5 text-[10.5px] font-medium",
-        kind === "estimado" ? "bg-info-soft text-info" : "bg-raised text-subtle",
+        "text-xs font-normal text-faint",
       )}
       title={kind === "estimado" ? "Estimado pelo modelo" : "Contado nos jogos disputados"}
     >
-      {kind === "estimado" ? "Estimado" : "Observado"}
+      {kind === "estimado" ? "Estimado pelo modelo" : "Nos jogos disputados"}
     </span>
   );
 }

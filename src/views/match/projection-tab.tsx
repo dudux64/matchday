@@ -21,7 +21,7 @@ function ScoreMatrix({ matrix, actual, homeName, awayName }: { matrix: number[][
               <span className="sr-only">Gols</span>
             </th>
             {matrix[0].map((_, j) => (
-              <th key={j} scope="col" className="num w-11 pb-1 text-center text-[11px] font-medium text-info">
+              <th key={j} scope="col" className="num w-11 pb-1 text-center text-[11px] font-medium text-away">
                 {j === 5 ? "5" : j}
               </th>
             ))}
@@ -30,7 +30,7 @@ function ScoreMatrix({ matrix, actual, homeName, awayName }: { matrix: number[][
         <tbody>
           {matrix.map((row, i) => (
             <tr key={i}>
-              <th scope="row" className="num pr-1.5 text-right text-[11px] font-medium text-brand">{i}</th>
+              <th scope="row" className="num pr-1.5 text-right text-[11px] font-medium text-home">{i}</th>
               {row.map((p, j) => {
                 const isActual = actual && actual.home === i && actual.away === j;
                 const t = p / max;
@@ -53,7 +53,7 @@ function ScoreMatrix({ matrix, actual, homeName, awayName }: { matrix: number[][
         </tbody>
       </table>
       <p className="mt-2 text-center text-[11px] text-faint">
-        Linhas: gols do <span className="font-medium text-brand">{homeName}</span> · colunas: gols do <span className="font-medium text-info">{awayName}</span> · valores em %
+        Linhas: gols do <span className="font-medium text-home">{homeName}</span> · colunas: gols do <span className="font-medium text-away">{awayName}</span> · valores em %
         {actual && " · contorno: placar final"}
       </p>
     </div>
@@ -88,9 +88,9 @@ export function ProjectionTab({ match, home, away, comp, projection: p }: MatchC
         <Panel title="Resultado" aside={<Kind kind="estimado" />}>
           <div className="grid grid-cols-3 gap-2 text-center">
             {[
-              { l: `Vitória ${hn}`, v: p.outcome.home, c: "text-brand" },
+              { l: `Vitória ${hn}`, v: p.outcome.home, c: "text-home" },
               { l: "Empate", v: p.outcome.draw, c: "text-subtle" },
-              { l: `Vitória ${an}`, v: p.outcome.away, c: "text-info" },
+              { l: `Vitória ${an}`, v: p.outcome.away, c: "text-away" },
             ].map((x) => (
               <div key={x.l}>
                 <p className={cn("num text-[26px] font-semibold leading-8 tracking-[-0.02em]", x.c)}>{fmtPct(x.v)}</p>
@@ -124,7 +124,7 @@ export function ProjectionTab({ match, home, away, comp, projection: p }: MatchC
                   formatter={(v) => [fmtPct(Number(v), 1), "Probabilidade"]}
                   labelFormatter={(l) => `${l} gols`}
                 />
-                <Bar dataKey="v" radius={[3, 3, 0, 0]} isAnimationActive={!reduced} animationDuration={600} label={{ position: "top", fill: "var(--color-subtle)", fontSize: 11, formatter: (v: unknown) => fmtPct(Number(v)) }}>
+                <Bar dataKey="v" radius={[3, 3, 0, 0]} isAnimationActive={!reduced} animationDuration={250} label={{ position: "top", fill: "var(--color-subtle)", fontSize: 11, formatter: (v: unknown) => fmtPct(Number(v)) }}>
                   {dist.map((d) => (
                     <Cell key={d.k} fill={d.inside ? "var(--color-brand)" : "var(--color-control)"} />
                   ))}
@@ -145,7 +145,7 @@ export function ProjectionTab({ match, home, away, comp, projection: p }: MatchC
           <ScoreMatrix matrix={p.scoreMatrix} actual={finished} homeName={hn} awayName={an} />
         </Panel>
         <div className="flex flex-col gap-5">
-          <Panel title="Mercados de gols" bodyClassName="pt-2">
+          <Panel title="Gols no jogo" bodyClassName="pt-2">
             <table className="w-full">
               <thead>
                 <tr className="text-xs text-faint">

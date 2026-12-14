@@ -205,7 +205,6 @@ export const ProjectionSchema = z.object({
   btts: Pct,
   /** P(home = i, away = j) for i, j in 0..5 */
   scoreMatrix: z.array(z.array(Pct)),
-  topScores: z.array(z.object({ home: z.number().int(), away: z.number().int(), p: Pct })),
   /** P(total goals = k) for k = 0..5, last bucket is 6+ */
   totalGoals: z.array(Pct).length(7),
   totalGoals80: z.tuple([z.number().int(), z.number().int()]),

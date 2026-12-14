@@ -154,7 +154,6 @@ export function project(
   const matrix: number[][] = [];
   let pH = 0, pD = 0, pA = 0, o15 = 0, o25 = 0, o35 = 0, btts = 0;
   const totals = [0, 0, 0, 0, 0, 0, 0];
-  const top: { home: number; away: number; p: number }[] = [];
   // compute on 0..10 for the sums, keep 0..5 for display
   for (let i = 0; i <= 10; i++) {
     for (let j = 0; j <= 10; j++) {
@@ -162,7 +161,6 @@ export function project(
       if (i < N && j < N) {
         matrix[i] ??= [];
         matrix[i][j] = p;
-        top.push({ home: i, away: j, p });
       }
       if (i > j) pH += p;
       else if (i === j) pD += p;
@@ -175,7 +173,6 @@ export function project(
     }
   }
   const sum = pH + pD + pA;
-  top.sort((x, y) => y.p - x.p);
   // 80% central interval of total goals
   let acc = 0, lo = -1, hi = 6;
   for (let k = 0; k <= 6; k++) {
@@ -212,7 +209,6 @@ export function project(
     over35: round(o35, 4),
     btts: round(btts, 4),
     scoreMatrix: matrix.map((row) => row.map((p) => round(p, 4))),
-    topScores: top.slice(0, 5).map((t) => ({ ...t, p: round(t.p, 4) })),
     totalGoals: totals.map((p) => round(p, 4)),
     totalGoals80: [lo, hi],
     expectedCorners: homeCorners !== null && awayCorners !== null ? { home: round(homeCorners, 1), away: round(awayCorners, 1) } : null,

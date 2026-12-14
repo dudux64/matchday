@@ -27,7 +27,7 @@ function TeamCard({ team, onRemove }: { team: Team; onRemove: () => void }) {
       <div className="flex items-start gap-3">
         <Crest crest={team.crest} size={32} />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[14.5px] font-semibold text-ink">{team.name}</p>
+          <p className="truncate text-[14.5px] font-semibold text-ink">{team.shortName}</p>
           <p className="text-xs text-faint">{comps.get(team.competitionId)?.name}</p>
         </div>
         <button type="button" onClick={onRemove} aria-label={`Remover ${team.name} dos favoritos`} className="grid size-7 place-items-center rounded-md text-faint hover:bg-raised hover:text-ink">
@@ -90,7 +90,7 @@ export function FavoritesView() {
             onChange={(v) => {
               if (!v) return;
               toggle("favoriteTeams", v);
-              toast(`${teams.get(v)?.name} adicionado aos favoritos`);
+              toast(`${teams.get(v)?.shortName} adicionado aos favoritos`);
             }}
             className="w-[220px]"
           >
@@ -100,7 +100,7 @@ export function FavoritesView() {
               .sort((a, b) => a.name.localeCompare(b.name))
               .map((t) => (
                 <option key={t.id} value={t.id}>
-                  {t.name}
+                  {t.shortName}
                 </option>
               ))}
           </FilterSelect>

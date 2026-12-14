@@ -65,13 +65,13 @@ export function BingoPanel({ matches, proj, teams }: { matches: Match[]; proj: R
     });
 
   return (
-    <Panel title="Bingo do dia" aside="Estimado · segundo o modelo" bodyClassName="p-0" id="bingo-do-dia">
+    <Panel title="Bingo do dia" bodyClassName="p-0" id="bingo-do-dia">
       {picks.length < 2 ? (
         <EmptyState className="px-4" title="Sem cartela neste dia" hint="O bingo precisa de pelo menos duas escolhas que o modelo considere com 50% de chance ou mais." />
       ) : (
         <>
           <p className="px-4 pt-3 text-xs leading-5 text-faint">
-            As escolhas mais fortes do modelo em vitória, gols e ambos marcam, uma por jogo. Marque ou desmarque para ver como a chance de acertar tudo muda.
+            Uma escolha por jogo, entre as mais fortes do modelo. Desmarque para ver a chance mudar.
           </p>
           <ul className="mt-1 divide-y divide-rule">
             {picks.map((p) => (
